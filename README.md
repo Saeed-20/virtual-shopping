@@ -13,8 +13,10 @@ Serve over http (products.json is fetched):
 images in `images/` and Tailwind in `tailwind.js`.
 
 ## Features
-- Hero image-trail hover (real product images follow the cursor), number-odometer stats
-- Horizontal-scroll category rail (10 chapters, click filters)
+- Number-odometer stats (hero image-trail removed 2026-12-21 at Saeed's word)
+- Horizontal-scroll category rail (10 chapters, click filters); uniform 4:5
+  picture boxes, `object-fit: contain` with padding so product photos are
+  shown whole, never cropped huge
 - Left sidebar collapsed to initials, expands on hover with 10 categories + counts
   (phone: ☰ button opens it), click filters the shop
 - Spotlight-border product boxes: hover lift, image zoom, quick actions
@@ -40,3 +42,6 @@ pagination works, swipe-left remove verified, OTP demo flow verified
 
 ## Update 2026-12-21 — v0-style sidebar added
 Floating shadcn/v0-style sidebar (72px collapsed icons → 292px on hover/focus): brand, search (⌘K), Store links (Home / All products 560 / Wishlist / Cart with live counts), 10 categories with counts, Saeed profile footer. Phone: off-canvas via menu button.
+
+## Category rail scroll fix (2026-12-21)
+Laptop: prev/next arrows, vertical mouse-wheel over rail converts to horizontal (page scroll resumes at ends), mouse drag-to-scroll with click suppression after drag, keyboard arrows when rail focused, progress thumb. Touch swipe unchanged. Soft-silver grayish theme, no image trail, uniform contain category pictures and scroll-lock retained.
