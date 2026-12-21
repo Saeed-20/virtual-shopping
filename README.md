@@ -1,20 +1,42 @@
-# Virtual Shopping — final local build (Type 1: Premium Editorial)
+# Virtual Shopping — The Editorial Store
 
-Renamed from "Saeed Ka Bazaar". English only. Deployed on Vercel.
+Live: https://virtual-shopping-eta.vercel.app/
 
-## Open it
-`python3 -m http.server 8765` in this folder, then http://127.0.0.1:8765/
-(or open `index.html` directly — data and images are local.)
+Premium editorial direction (abdulwahid.me-related in spirit, not a copy):
+cream/off-white, huge serif typography, spacious minimal layout, English only.
 
-## What's in it
-- Premium Editorial design: cream/black/orange, Georgia serif hero, spotlight-hover cards (Tailwind via local `tailwind.js` + custom CSS).
-- 48 real products from Kaggle Amazon listings (see DATA_SOURCE.md): search, category pills, 6 sorts, real images/ratings/discounts, prices in PKR (₹ x3.3).
-- Cart drawer: add/remove/quantity, persisted in localStorage, free delivery over PKR 5,000 (else PKR 250), demo order confirmation.
-- Quick-view modal per product.
-- Login: email or phone toggle → 6-digit verification code → OTP boxes (auto-advance/paste) → persisted session, logout. Checkout requires sign-in.
+Serve over http (products.json is fetched):
+`python3 -m http.server 8765` then open localhost:8765.
 
-## Auth provider note (important)
-Login codes are currently generated locally and shown in a demo toast — this is NOT real delivery. For production, connect a real provider (Supabase Auth or Firebase Auth for email+phone, Twilio Verify for SMS) so codes are sent to the user's actual email/phone and verified server-side. Never show a real code on screen. Checkout likewise needs a payment provider for real orders.
+## Data
+560 real products (10 categories × 56) in `products.json`, with 560 real product
+images in `images/` and Tailwind in `tailwind.js`.
 
-## QA
-`screenshots/` laptop+phone (+cart, quick view, login OTP), `preview.mp4` labelled slideshow of QA shots.
+## Features
+- Hero image-trail hover (real product images follow the cursor), number-odometer stats
+- Horizontal-scroll category rail (10 chapters, click filters)
+- Left sidebar collapsed to initials, expands on hover with 10 categories + counts
+  (phone: ☰ button opens it), click filters the shop
+- Spotlight-border product boxes: hover lift, image zoom, quick actions
+  (Add to bag / Quick view / Wishlist)
+- Search (floating label), sort (price/rating/discount), pagination 12/page
+- Cart drawer: quantity +/-, swipe-left to remove, checkmark-draw toast
+- Login: floating-label email/phone tabs + 6-box OTP (auto-advance, paste,
+  backspace). **Demo mode is clearly labelled** — code shown on screen, no real
+  email/SMS faked. Supabase-ready: fill `window.VS_CONFIG`
+  (`SUPABASE_URL` + `SUPABASE_ANON_KEY`) at the top of `index.html` to switch on
+  real `signInWithOtp` / `verifyOtp`.
+- Underline-sweep nav; footer with giant VIRTUAL SHOPPING wordmark
+  (letters lift on hover) + floating-label newsletter
+
+## QA (real headless Chromium, local QA files not in this repo)
+Laptop 1440×900 + phone 390×844, screenshots in `screenshots/` (18: hero, sidebar,
+hover/shop, checkmark toast, cart, cart-swipe, login, login-OTP, footer ×2 sizes).
+Both sizes: 0px horizontal overflow, 12 cards/page, sidebar 11 items
+(All + 10 categories), rail 10 cards, category filter 56 products / 5 pages,
+pagination works, swipe-left remove verified, OTP demo flow verified
+(sign-in toast), 0 page/console errors. Results in `qa-results.json`.
+`preview.mp4` (33s) is a labelled slideshow of the screenshots.
+
+## Update 2026-12-21 — v0-style sidebar added
+Floating shadcn/v0-style sidebar (72px collapsed icons → 292px on hover/focus): brand, search (⌘K), Store links (Home / All products 560 / Wishlist / Cart with live counts), 10 categories with counts, Saeed profile footer. Phone: off-canvas via menu button.
