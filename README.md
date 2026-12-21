@@ -45,3 +45,12 @@ Floating shadcn/v0-style sidebar (72px collapsed icons → 292px on hover/focus)
 
 ## Category rail scroll fix (2026-12-21)
 Laptop: prev/next arrows, vertical mouse-wheel over rail converts to horizontal (page scroll resumes at ends), mouse drag-to-scroll with click suppression after drag, keyboard arrows when rail focused, progress thumb. Touch swipe unchanged. Soft-silver grayish theme, no image trail, uniform contain category pictures and scroll-lock retained.
+
+## Animate UI-style product motion (2026-12-21)
+Animate UI is React/shadcn; this static build recreates its motion language in
+CSS/JS (no Animate UI code copied): staggered spring entrance (fade + rise +
+scale + blur, 60ms/card, scroll-triggered), hover lift -10px/scale 1.015 with
+spotlight border retained, quick-action buttons spring in staggered, FLIP
+layout animation for retained cards on sort/filter/search/page changes, new
+cards stagger in, wishlist toggle does not replay entrance. Reduced-motion
+respected. QA: qa-animateui-results.json, screenshots/laptop-animateui-*.png.
