@@ -54,3 +54,18 @@ spotlight border retained, quick-action buttons spring in staggered, FLIP
 layout animation for retained cards on sort/filter/search/page changes, new
 cards stagger in, wishlist toggle does not replay entrance. Reduced-motion
 respected. QA: qa-animateui-results.json, screenshots/laptop-animateui-*.png.
+
+## Wishlist / Cart separate pages (2026-12-21, live)
+- Wishlist and Cart each open as a separate full page view (sidebar, header icons, #wishlist / #cart hash), not drawer/toast.
+- Wishlist page: saved items as spotlight cards, Add to bag / Quick view / remove (♥), empty state, Back to shop.
+- Cart page: item rows with qty +/- and Remove, order summary + Checkout + Continue shopping, empty state, Back to shop.
+- Header wishlist icon with badge added. QA: qa-wishcart-results.json (laptop+phone, 0 overflow, 0 errors).
+
+## Spotlight buttons (2026-12-21, live)
+- Gold spotlight glow follows the cursor inside all main `.btn` buttons
+  (hero, ghost, checkout, login/OTP, subscribe, wishlist/cart page buttons)
+  plus product "Add to bag" (`.q-add`); spotlight border ring on hover/focus,
+  lift + gold shadow, reduced-motion respected. Pointer tracking is delegated
+  so dynamically rendered buttons work too.
+- Wishlist/Cart separate page views retained and re-verified.
+- QA: qa-spotlight-results.json (laptop 1440x900 + phone 390x844, 0 overflow, 0 errors).
