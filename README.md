@@ -156,3 +156,27 @@ Saeed: 3-per-row mein products buhat chotey ho gaye, 2-2 karo. Mobile grid
 repeat(2,1fr), 12px gap, 158px photo, larger type, strikethrough price shown,
 Add to bag + wishlist visible. QA phone 390x844: cards 175x296, 2 per row,
 12/page, 0 overflow, 0 errors. Pushed and deployed at Saeed's approval.
+
+## Lenis smooth scroll — subtle + editorial (2026-12-22, live)
+Saeed picked "Subtle and editorial smooth" from the Lenis presets.
+Actual Lenis 1.3.32 (MIT, darkroom.engineering) vendored locally as
+lenis.min.js (25.8KB, licence header kept) — CDN was unreachable from
+headless QA, local file keeps the site self-contained. Config: lerp 0.10
+(blend of Subtle 0.12 / Editorial 0.08-0.1), smoothWheel, syncTouch off
+(native touch on mobile), anchors offset -72 (sticky header),
+respectReducedMotion on, autoRaf. data-lenis-prevent on sidebar, category
+rail, cart drawer, login/quick modals; lockScroll() also lenis.stop/start
+so background stays locked; programmatic scrolls (category, pager, view
+switch, sidebar, search/Ctrl-K) routed through lenis.scrollTo with native
+fallback. main gained id="top" for the Home anchor.
+QA (real headless Chromium CDP): wheel 900px settled smoothly
+297→569→736→810→…→900 (lerp catch-up, not a jump), Shop anchor landed
+shop top at 72px under header, rail wheel scrolled rail 520px with page Y
+unchanged, login modal + phone sidebar stopped Lenis and background Y
+stayed 0, Escape restarted, wishlist switch returned to top, laptop
+1440x900 + phone 390x844 0 overflow, 12 cards/page, 560 products,
+0 console/page/network errors. Screenshots lenis-laptop-hero/scrolled/
+login.png, lenis-phone-hero/sidebar.png visually checked;
+qa-lenis-results.json; real screencast preview
+virtual_shopping_lenis_preview.mp4 (9.8s).
+Pushed (index.html + lenis.min.js + README) and deployed at Saeed's approval.
