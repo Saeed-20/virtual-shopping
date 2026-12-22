@@ -16,6 +16,12 @@ window.VS_CONFIG = window.VS_CONFIG || { SUPABASE_URL:"", SUPABASE_ANON_KEY:"" }
 *{box-sizing:border-box}html{scroll-behavior:smooth;background:#101113}body.locked{overflow:hidden;overscroll-behavior:none;touch-action:none}body{margin:0;background:linear-gradient(180deg,#1d1e21 0%,#161719 48%,#101113 100%);background-attachment:fixed;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
 .serif{font-family:Georgia,"Playfair Display","Times New Roman",serif}
 ::selection{background:var(--gold-accent);color:#fff}
+/* Lenis smooth scroll (subtle + editorial): recommended rules */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis.lenis-smooth iframe{pointer-events:none}
 /* ---------- v0 / shadcn-style sidebar: floating, collapsed, expands on hover ---------- */
 #sidebar{position:fixed;inset:12px auto 12px 12px;width:72px;z-index:75;background:rgba(24,25,28,.96);backdrop-filter:blur(18px);border:1px solid #34373d;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);color:#f2f3f4;overflow:hidden;transition:width .38s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
 #sidebar:hover,#sidebar:focus-within,#sidebar.open{width:292px}
@@ -286,7 +292,7 @@ header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
 <div id="scrollProgress" aria-hidden="true"></div>
 <div id="pageCurtain" aria-hidden="true"><div class="panel p2"></div><div class="panel"></div><div class="curtain-label">Virtual <em>Shopping</em></div></div>
 
-<aside id="sidebar" aria-label="Store navigation and categories">
+<aside id="sidebar" data-lenis-prevent aria-label="Store navigation and categories">
   <div class="side-brand">
     <div class="side-logo">V</div>
     <div class="fade"><div style="font-weight:750;line-height:1">Virtual Shopping</div><div style="font-size:12px;color:#888;margin-top:4px">Premium store</div></div>
@@ -311,7 +317,7 @@ header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
   </div>
 </aside>
 
-<main>
+<main id="top">
 <header>
   <div style="display:flex;align-items:center;gap:18px;padding:16px 6vw">
     <button id="menuBtn" class="iconbtn" aria-label="Open categories">☰</button>
@@ -360,7 +366,7 @@ header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
       </div>
     </div>
   </div>
-  <div id="rail" style="margin-top:26px" tabindex="0" role="region" aria-label="Categories — scroll horizontally"></div>
+  <div id="rail" data-lenis-prevent style="margin-top:26px" tabindex="0" role="region" aria-label="Categories — scroll horizontally"></div>
   <div class="rail-progress" aria-hidden="true"><div id="railProgressThumb"></div></div>
 </section>
 
@@ -432,7 +438,7 @@ header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
 
 <div class="scrim" id="scrim"></div>
 
-<aside id="cartDrawer" aria-label="Cart">
+<aside id="cartDrawer" data-lenis-prevent aria-label="Cart">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:26px 24px;border-bottom:1px solid var(--line)">
     <h3 class="serif" style="font-weight:400;font-size:30px;margin:0">Your <em style="color:var(--accent)">Bag</em></h3>
     <button class="iconbtn" id="cartClose" aria-label="Close cart">✕</button>
@@ -446,7 +452,7 @@ header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
   </div>
 </aside>
 
-<div class="modal" id="loginModal"><div class="sheet">
+<div class="modal" id="loginModal" data-lenis-prevent><div class="sheet">
   <div style="display:flex;justify-content:space-between;align-items:start">
     <div><p class="eyebrow">Welcome back</p>
     <h3 class="serif" style="font-weight:400;font-size:40px;margin:8px 0 4px">Sign <em style="color:var(--accent)">in</em></h3></div>
@@ -473,19 +479,37 @@ header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
   </div>
 </div></div>
 
-<div class="modal" id="quickModal"><div class="sheet" id="quickSheet" style="width:min(640px,100%)"></div></div>
+<div class="modal" id="quickModal" data-lenis-prevent><div class="sheet" id="quickSheet" style="width:min(640px,100%)"></div></div>
 
 <div id="toast" role="status">
   <svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/><path d="M11 18.5 L16 23 L25 13"/></svg>
   <span id="toastMsg">Done</span>
 </div>
 
+<script src="lenis.min.js"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>"Rs "+Math.round(n).toLocaleString("en-PK");
 let PRODUCTS=[],CATS=[],state={cat:"All Products",q:"",sort:"featured",page:1},cart=new Map(),wish=new Set(),loginMode="email",demoOtp="";
 const PER=12;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Lenis smooth scroll — subtle + editorial blend (lerp 0.10).
+   Native touch on mobile (syncTouch off); reduced-motion honoured by Lenis.
+   Vendored locally (lenis.min.js); if it fails, native scrolling stays. */
+let lenis=null;
+try{
+  if(window.Lenis){
+    lenis=new Lenis({autoRaf:true,lerp:0.10,smoothWheel:true,syncTouch:false,
+      anchors:{offset:-72},respectReducedMotion:true});
+    window.__lenis=lenis;
+  }
+}catch(_){lenis=null}
+function smoothScrollTo(target){
+  if(lenis){lenis.scrollTo(target,{offset:typeof target==="number"?0:-72,duration:1.1});return}
+  if(typeof target==="number")window.scrollTo({top:target,behavior:"smooth"});
+  else target.scrollIntoView({behavior:"smooth"});
+}
 
 function toast(msg){$("#toastMsg").textContent=msg;const t=$("#toast");t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3400)}
 
@@ -573,7 +597,7 @@ function render(){
   $$("#sideNav .side-item").forEach(b=>b.classList.toggle("active",b.dataset.cat===state.cat));
   if(currentView==="home")$$("[data-store]").forEach(b=>b.classList.toggle("active",b.dataset.store==="all"&&state.cat==="All Products"));
 }
-function setCat(cat){state.cat=cat;state.page=1;if(currentView!=="home")showView("home",false);render();$("#sidebar").classList.remove("open");$("#scrim").classList.remove("on");lockScroll(false);document.getElementById("shop").scrollIntoView({behavior:"smooth"})}
+function setCat(cat){state.cat=cat;state.page=1;if(currentView!=="home")showView("home",false);render();$("#sidebar").classList.remove("open");$("#scrim").classList.remove("on");lockScroll(false);smoothScrollTo(document.getElementById("shop"))}
 
 function renderCats(){
   const counts={};PRODUCTS.forEach(p=>counts[p.category]=(counts[p.category]||0)+1);
@@ -606,7 +630,7 @@ $("#grid").addEventListener("mousemove",e=>{
 });
 $("#pager").addEventListener("click",e=>{const b=e.target.closest("[data-pg]");if(!b||b.disabled)return;
   state.page=b.dataset.pg==="prev"?state.page-1:b.dataset.pg==="next"?state.page+1:+b.dataset.pg;render();
-  document.getElementById("shop").scrollIntoView({behavior:"smooth"})});
+  smoothScrollTo(document.getElementById("shop"))});
 let searchT;$("#search").addEventListener("input",e=>{clearTimeout(searchT);searchT=setTimeout(()=>{state.q=e.target.value.trim();state.page=1;render()},180)});
 $("#sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;render()});
 $("#clearBtn").onclick=()=>{state={cat:"All Products",q:"",sort:"featured",page:1};$("#search").value="";$("#sort").value="featured";render()};
@@ -656,7 +680,7 @@ function doShowView(name,scroll=true){
   if(name==="cart")renderCartPage();
   const hash=name==="home"?"#shop":"#"+name;
   if(location.hash!==hash)history.replaceState(null,"",hash);
-  if(scroll)window.scrollTo({top:0,behavior:"smooth"});
+  if(scroll)smoothScrollTo(0);
 }
 function cardHTML(p,i,extraBtn){
   return `<article class="card aui-in" data-id="${p.id}" style="--i:${i}"><div class="inner">
@@ -703,7 +727,7 @@ function renderCartPage(){
   $("#cartPageTotal").textContent=fmt(total);
 }
 document.addEventListener("click",e=>{
-  if(e.target.closest("[data-go-home]")){showView("home");setTimeout(()=>document.getElementById("shop").scrollIntoView({behavior:"smooth"}),60)}
+  if(e.target.closest("[data-go-home]")){showView("home");setTimeout(()=>smoothScrollTo(document.getElementById("shop")),60)}
 });
 $("#wishGrid").addEventListener("click",e=>{
   const add=e.target.closest("[data-add]"),view=e.target.closest("[data-view]"),un=e.target.closest("[data-unwish]");
@@ -759,7 +783,7 @@ function renderCart(){
     el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
   });
 }
-function lockScroll(v){document.body.classList.toggle("locked",v)}
+function lockScroll(v){document.body.classList.toggle("locked",v);if(lenis){v?lenis.stop():lenis.start()}}
 function openCart(){$("#cartDrawer").classList.add("on");$("#scrim").classList.add("on");lockScroll(true)}
 function closeAll(){$("#cartDrawer").classList.remove("on");$("#scrim").classList.remove("on");closeModals();$("#sidebar").classList.remove("open");lockScroll(false)}
 $("#cartBtn").onclick=()=>showView("cart");$("#cartClose").onclick=closeAll;$("#scrim").onclick=closeAll;
@@ -810,13 +834,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 /* v0 sidebar store actions */
 $$("[data-store]").forEach(b=>b.onclick=()=>{
   const a=b.dataset.store;$("#sidebar").classList.remove("open");$("#scrim").classList.remove("on");lockScroll(false);
-  if(a==="home"){showView("home",false);window.scrollTo({top:0,behavior:"smooth"})}
+  if(a==="home"){showView("home",false);smoothScrollTo(0)}
   else if(a==="all")setCat("All Products");
   else if(a==="cart")showView("cart");
   else if(a==="wishlist")showView("wishlist");
 });
-$("#sideSearch").onclick=()=>{if(currentView!=="home")showView("home",false);$("#sidebar").classList.remove("open");$("#scrim").classList.remove("on");lockScroll(false);$("#scrim").classList.remove("on");lockScroll(false);document.getElementById("shop").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#search").focus(),550)};
-document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();document.getElementById("shop").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("#search").focus(),550)}});
+$("#sideSearch").onclick=()=>{if(currentView!=="home")showView("home",false);$("#sidebar").classList.remove("open");$("#scrim").classList.remove("on");lockScroll(false);$("#scrim").classList.remove("on");lockScroll(false);smoothScrollTo(document.getElementById("shop"));setTimeout(()=>$("#search").focus(),550)};
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();smoothScrollTo(document.getElementById("shop"));setTimeout(()=>$("#search").focus(),550)}});
 
 
 /* category rail: laptop wheel + drag + arrows (touch keeps native swipe) */
