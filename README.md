@@ -150,3 +150,9 @@ Saeed: mobile view mein products vertically ja rahe thay, 3-3 karke show karo.
 cards (96px photo, smaller type, strikethrough price hidden on mobile,
 Add to bag + wishlist visible, Quick view hidden on mobile). Desktop unchanged.
 QA phone 390x844: 3 cards/row (117px wide), 12 cards/page, 0px overflow.
+
+## Mobile 2-per-row product grid (2026-12-22, live)
+Saeed: 3-per-row mein products buhat chotey ho gaye, 2-2 karo. Mobile grid
+repeat(2,1fr), 12px gap, 158px photo, larger type, strikethrough price shown,
+Add to bag + wishlist visible. QA phone 390x844: cards 175x296, 2 per row,
+12/page, 0 overflow, 0 errors. Pushed and deployed at Saeed's approval.
