@@ -98,3 +98,48 @@ UI product motion, Wishlist/Cart pages, v0 sidebar, 560 products retained.
 QA (headless Chromium CDP): laptop 1440x900 + phone 390x844, 0px overflow,
 12 cards/page, 0 console/page errors. Screenshots blackish-laptop.png /
 blackish-shop.png / blackish-phone.png, qa-blackish-results.json.
+
+## Vanta.js-style hero background (2026-12-22, local preview, not pushed)
+Saeed asked "agar is mai vanta use krein to?" — added an original lightweight
+canvas recreation in the Vanta NET direction (no Vanta/Three.js CDN or code
+copied, so the static site stays self-contained): gold/silver points and
+connecting lines drift across the blackish hero, lines brighten toward the
+cursor and nearby points gently repel. Readability shade over the net,
+reduced-motion renders a static net, animation pauses off-screen/hidden tab,
+DPR capped at 1.6, fewer points on phone. Retained: blackish theme, Details
+interactions, Animate UI motion, spotlight border/buttons, Wishlist/Cart
+pages, v0 sidebar, 560 products, no image trail.
+QA (real headless Chromium CDP): laptop 1440x900 (88 points) + phone 390x844
+(54 points), 0px overflow, 12 cards/page, 0 console/page errors, screenshots
+vanta-laptop.png / vanta-phone.png visually checked, qa-vanta-results.json,
+real screencast preview virtual_shopping_vanta_preview.mp4.
+
+## Vanta removed (2026-12-22)
+Saeed said "Nahi rehne do" — Vanta net removed locally, blackish live version kept, no push/deploy.
+
+## Spline-style 3D hero (2026-12-22, local preview, not pushed)
+Saeed asked "agar spline use krein to?" — added an original canvas recreation
+in the Spline direction (real Spline scenes need a published scene/account;
+no Spline code/scene copied, site stays self-contained): glossy gold
+torus-knot 3D object with orbiting ring, floating orbs and sparkles in the
+blackish hero, slow auto-rotate + float, mouse tilt across the hero, drag
+the object to rotate with inertia, "Drag to rotate" chip. Reduced-motion
+renders a static frame, animation pauses off-screen/hidden tab, phone shows
+a smaller muted object behind the text. Retained: blackish theme, Details
+interactions, Animate UI motion, spotlight border/buttons, Wishlist/Cart
+pages, v0 sidebar, 560 products, no image trail, no Vanta.
+QA (real headless Chromium CDP): laptop 1440x900 + phone 390x844, 0px
+overflow, 12 cards/page, 0 console/page errors, drag rotated rotY by -3.47,
+screenshots spline-laptop.png / spline-laptop-drag.png / spline-phone.png
+visually checked, qa-spline-results.json, real screencast preview
+virtual_shopping_spline_preview.mp4 (6.2s).
+
+## Spline-style 3D shopping bag (2026-12-22, live)
+Saeed asked for an object matching the online-shopping theme instead of the
+torus: glossy charcoal-black 3D shopping bag with gold trim/handles/rivets,
+gift box and gold orb peeking out, gold "V" + VIRTUAL SHOPPING branding and
+a swinging SALE price tag. Slow oscillate, mouse tilt, drag to rotate
+(clamped), orbiting ring/orbs/sparkles retained. Blackish theme, Details.so
+interactions, Animate UI motion, spotlight border/buttons, Wishlist/Cart
+pages, v0 sidebar, 560 products retained; no image trail, no Vanta.
+QA screenshots laptop/phone visually checked before deploy.
