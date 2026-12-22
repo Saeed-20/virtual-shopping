@@ -243,6 +243,22 @@ footer .field input{color:#f4f4f2;border-color:#a97c1f}footer .field label{color
 header{transition:box-shadow .35s}
 header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
 @media(prefers-reduced-motion:reduce){#pageCurtain{display:none}.ticker-track{animation:none}.reveal{opacity:1;transform:none;transition:none}.view-enter{animation:none}}
+
+/* ---------- Spline-style interactive 3D shopping-bag hero (original canvas recreation) ----------
+   Spline scenes need a published scene/account; this self-contained build
+   recreates the direction (glossy floating shopping bag, mouse tilt, drag rotate)
+   in plain canvas — no Spline code or scene is copied. */
+#splineStage{position:absolute;z-index:1;right:6px;top:50%;width:min(590px,48vw);height:min(590px,48vw);margin-top:calc(min(590px,48vw)/-2);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#splineStage:active{cursor:grabbing}
+#splineCanvas{width:100%;height:100%;display:block}
+.spline-chip{position:absolute;right:18%;bottom:7%;display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid rgba(227,200,120,.38);border-radius:99px;background:rgba(16,17,19,.58);backdrop-filter:blur(10px);color:#e8e2d2;font-size:10px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none}
+.spline-chip i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(217,180,91,.55);animation:splinePulse 2s ease-out infinite}
+@keyframes splinePulse{70%{box-shadow:0 0 0 9px rgba(217,180,91,0)}100%{box-shadow:0 0 0 0 rgba(217,180,91,0)}}
+@media(max-width:820px){
+  #splineStage{right:-158px;top:168px;width:340px;height:340px;margin-top:0;opacity:.5}
+  .spline-chip{display:none}
+}
+@media(prefers-reduced-motion:reduce){.spline-chip i{animation:none}}
 </style></head>
 <body>
 <div id="scrollProgress" aria-hidden="true"></div>
@@ -306,6 +322,7 @@ header.scrolled{box-shadow:0 14px 36px rgba(0,0,0,.5)}
     <div class="stat"><b><span class="odo" data-odo="12"></span></b><small>Per page</small></div>
   </div>
 <span class="hero-scroll-hint"><i></i>Scroll — the edit continues</span>
+<div id="splineStage" aria-hidden="true"><canvas id="splineCanvas"></canvas><span class="spline-chip"><i></i>Drag to rotate</span></div>
 </section>
 <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 
@@ -918,6 +935,227 @@ document.addEventListener("focusin",e=>{
     }));
     setTimeout(()=>dot.remove(),820);
   },true);
+})();
+
+
+
+/* ---------- Spline-style 3D hero object (original canvas recreation) ---------- */
+(function(){
+  const stage=document.getElementById("splineStage"),cv=document.getElementById("splineCanvas"),hero=document.getElementById("hero");
+  if(!stage||!cv||!hero)return;
+  const ctx=cv.getContext("2d");
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,dpr=1,raf=0,running=false,visible=true,frames=0;
+  let rotY=-.42,rotX=.18,velY=0,baseY=-.42,velX=0,targetTiltX=0,targetTiltY=0,tiltX=0,tiltY=0,drag=null,last=performance.now();
+
+  function resize(){
+    const r=stage.getBoundingClientRect();
+    dpr=Math.min(2,devicePixelRatio||1);
+    W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    cv.dataset.size=W+"x"+H;
+    if(reduced)draw(performance.now());
+  }
+  function rot(p,ax,ay){
+    let [x,y,z]=p;
+    let c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];
+    c=Math.cos(ax);s=Math.sin(ax);[y,z]=[y*c-z*s,y*s+z*c];
+    return [x,y,z];
+  }
+  function project(p,cx,cy,scale){
+    const d=5.4,f=d/(d-p[2]);
+    return [cx+p[0]*scale*f,cy+p[1]*scale*f,p[2],f];
+  }
+  function knotPoint(t){
+    const p=2,q=3,r=Math.cos(q*t)+2;
+    return [r*Math.cos(p*t)*.62,r*Math.sin(p*t)*.62,-Math.sin(q*t)*.78];
+  }
+  function mix(a,b,t){return a+(b-a)*t}
+  function tubeColor(t,z,light){
+    /* charcoal -> antique gold -> pale champagne, lit by depth */
+    const l=Math.max(16,Math.min(64,27+light*24+(z+1.4)*6));
+    const h=mix(38,46,.5+.5*Math.sin(t*2));
+    const sat=mix(30,58,Math.min(1,Math.max(0,light+.3)));
+    return `hsl(${h} ${sat}% ${l}%)`;
+  }
+  function orb(x,y,r,hue,alpha){
+    const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r);
+    g.addColorStop(0,`hsla(${hue},82%,88%,${alpha})`);
+    g.addColorStop(.32,`hsla(${hue},62%,58%,${alpha})`);
+    g.addColorStop(.72,`hsla(${hue},48%,27%,${alpha})`);
+    g.addColorStop(1,`hsla(${hue},42%,12%,${alpha})`);
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    ctx.beginPath();ctx.arc(x-r*.36,y-r*.42,r*.16,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${.72*alpha})`;ctx.fill();
+  }
+  function draw(now){
+    if(!W||!H)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    const t=now/1000,cx=W*.52,cy=H*.5+Math.sin(t*1.15)*10,scale=Math.min(W,H)*.205;
+    const ax=rotX+tiltX,ay=rotY+tiltY;
+
+    /* soft floor shadow */
+    const sh=ctx.createRadialGradient(cx,H*.86,8,cx,H*.86,W*.34);
+    sh.addColorStop(0,"rgba(0,0,0,.52)");sh.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.save();ctx.translate(cx,H*.86);ctx.scale(1,.24);ctx.translate(-cx,-H*.86);
+    ctx.beginPath();ctx.arc(cx,H*.86,W*.34,0,Math.PI*2);ctx.fillStyle=sh;ctx.fill();ctx.restore();
+
+    /* halo ring behind the object */
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,scale*2.18,0,Math.PI*2);
+    ctx.strokeStyle="rgba(217,180,91,.20)";ctx.lineWidth=1.2;ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,cy,scale*2.42,-.4,2.25);
+    ctx.strokeStyle="rgba(227,200,120,.42)";ctx.lineWidth=2;ctx.stroke();
+    ctx.restore();
+
+    /* orbiting ring (drawn in segments so it passes behind/in front) */
+    const ring=[];
+    for(let i=0;i<140;i++){
+      const a=i/140*Math.PI*2;
+      let p=rot([Math.cos(a)*2.28,Math.sin(a)*2.28,0],ax+1.12,ay*.72);
+      ring.push(project(p,cx,cy,scale));
+    }
+    const drawRing=front=>{
+      ctx.lineCap="round";
+      for(let i=0;i<ring.length;i++){
+        const a=ring[i],b=ring[(i+1)%ring.length];
+        if(((a[2]+b[2])/2>0)!==front)continue;
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+        ctx.strokeStyle=front?"rgba(240,210,122,.55)":"rgba(154,160,168,.22)";
+        ctx.lineWidth=front?3.2:2.2;ctx.stroke();
+      }
+    };
+    drawRing(false);
+
+    /* glossy 3D shopping bag: tapered body, handles, items peeking out */
+    const P=(x,y,z)=>project(rot([x,y,z],ax,ay),cx,cy,scale);
+    const poly=(pts,fill,stroke)=>{
+      ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
+      ctx.fillStyle=fill;ctx.fill();
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.4;ctx.stroke();}
+    };
+    const avgZ=pts=>pts.reduce((a,q)=>a+q[2],0)/pts.length;
+    // bag corners: top wider than bottom, front z=+.55 back z=-.55
+    const T={fl:[-1.12,-.62,.55],fr:[1.12,-.62,.55],bl:[-1.12,-.62,-.55],br:[1.12,-.62,-.55]};
+    const B={fl:[-.94,1.18,.46],fr:[.94,1.18,.46],bl:[-.94,1.18,-.46],br:[.94,1.18,-.46]};
+    const faces=[
+      {pts:[T.bl,T.br,B.br,B.bl].map(q=>P(...q)),c:'#191a1d'},           // back
+      {pts:[T.fl,T.bl,B.bl,B.fl].map(q=>P(...q)),c:'#24262b'},           // left
+      {pts:[T.br,T.fr,B.fr,B.br].map(q=>P(...q)),c:'#2e3036'},           // right
+      {pts:[B.fl,B.fr,B.br,B.bl].map(q=>P(...q)),c:'#101113'},           // bottom
+      {pts:[T.fl,T.fr,B.fr,B.fl].map(q=>P(...q)),c:'#33363d'},           // front
+    ].sort((a,b)=>avgZ(a.pts)-avgZ(b.pts));
+    // items peeking out of the top (behind front face): gift box + orb
+    const gift=[[-.62,-1.28,-.18],[.05,-1.28,-.18],[.05,-.55,-.18],[-.62,-.55,-.18]].map(q=>P(...q));
+    poly(gift,'#8a6d2f','rgba(243,223,159,.65)');
+    const gc=P(-.28,-.92,-.16);
+    ctx.strokeStyle='rgba(255,240,200,.8)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(gift[0][0]+(gift[1][0]-gift[0][0])*.5,gift[0][1]);ctx.lineTo(gift[3][0]+(gift[2][0]-gift[3][0])*.5,gift[3][1]);ctx.stroke();
+    const topOrb=P(.52,-1.02,-.12); orb(topOrb[0],topOrb[1],scale*.34*topOrb[3],44,.98);
+    for(const f of faces)poly(f.pts,f.c,'rgba(227,200,120,.28)');
+    // gold top rim on front + side edges
+    const rim=[T.fl,T.fr,[1.12,-.38,.55],[-1.12,-.38,.55]].map(q=>P(...q));
+    if(Math.cos(ay)>-.25)poly(rim,'rgba(217,180,91,.92)');
+    // handles: front & back arcs as glossy gold tubes
+    ctx.lineCap='round';
+    for(const hz of [.58,-.58]){
+      let prev=null;
+      for(let i=0;i<=40;i++){
+        const a=i/40*Math.PI;
+        const q=P(Math.cos(a)*.58,-.62-Math.sin(a)*.78,hz);
+        if(prev){ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(q[0],q[1]);
+          ctx.strokeStyle=hz>0?'#e3c878':'#9a7d3c';ctx.lineWidth=(hz>0?10:8)*(Math.min(W,H)/620+.35);ctx.stroke();}
+        prev=q;
+      }
+      // handle rivets
+      for(const hx of [-.58,.58]){const q=P(hx,-.5,hz);orb(q[0],q[1],scale*.09*q[3],44,1);}
+    }
+    // front branding when facing viewer
+    const facing=Math.cos(ay);
+    if(facing>.18){
+      const c=P(0,.28,.58),s2=scale*facing;
+      ctx.save();ctx.globalAlpha=Math.min(1,(facing-.18)*2.2);
+      ctx.textAlign='center';ctx.fillStyle='#e3c878';
+      ctx.font=`italic 700 ${s2*.92}px Georgia,serif`;ctx.fillText('V',c[0],c[1]);
+      ctx.font=`600 ${Math.max(9,s2*.17)}px system-ui,sans-serif`;ctx.fillStyle='#f2f3f4';
+      ctx.fillText('V I R T U A L   S H O P P I N G',c[0],c[1]+s2*.42);
+      ctx.restore();
+    }
+    // hanging price tag on right handle
+    const tagTop=P(.58,-.5,.6),tagC=P(.92,.05,.66);
+    ctx.strokeStyle='rgba(243,223,159,.75)';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(tagTop[0],tagTop[1]);ctx.quadraticCurveTo(tagC[0],tagTop[1]+18,tagC[0],tagC[1]-scale*.2);ctx.stroke();
+    ctx.save();ctx.translate(tagC[0],tagC[1]);ctx.rotate(.32+Math.sin(t*1.7)*.06);
+    const tw=scale*.52,th=scale*.34;
+    ctx.beginPath();ctx.roundRect(-tw/2,-th/2,tw,th,8);ctx.fillStyle='#e3c878';ctx.fill();
+    ctx.beginPath();ctx.arc(-tw/2+11,0,4,0,Math.PI*2);ctx.fillStyle='#17181a';ctx.fill();
+    ctx.fillStyle='#17181a';ctx.textAlign='center';ctx.font=`800 ${Math.max(10,scale*.17)}px system-ui`;
+    ctx.fillText('SALE',6,scale*.06);ctx.restore();
+    drawRing(true);
+
+    /* floating glossy orbs + sparkles, Spline-scene dressing */
+    const orbs=[
+      [Math.cos(t*.55)*2.45,Math.sin(t*.55)*1.15-.55,Math.sin(t*.55)*.9,26,44],
+      [Math.cos(-t*.42+2.1)*2.2,Math.sin(-t*.42+2.1)*1.35+.75,Math.cos(t*.42)*.8,18,42],
+      [Math.cos(t*.7+4.2)*1.75,Math.sin(t*.7+4.2)*1.7,Math.sin(t*.7)*.7,12,45]
+    ].map(([x,y,z,r,hue])=>({p:project(rot([x,y,z],ax*.35,ay*.35),cx,cy,scale),r:r*(W/620+.3),hue}))
+     .sort((a,b)=>a.p[2]-b.p[2]);
+    for(const o of orbs)orb(o.p[0],o.p[1],o.r*o.p[3],o.hue,.96);
+    ctx.fillStyle="rgba(243,223,159,.85)";
+    for(let i=0;i<26;i++){
+      const a=i*2.399+t*.12,rr=scale*(1.55+(i%5)*.24);
+      const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.78;
+      const s=1+(i%3)*.7;
+      ctx.globalAlpha=.25+.55*Math.abs(Math.sin(t*1.6+i));
+      ctx.beginPath();ctx.arc(x,y,s,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    frames++;cv.dataset.frames=frames;cv.dataset.rotY=rotY.toFixed(3);
+  }
+  function loop(now){
+    if(!running)return;
+    const dt=Math.min(50,now-last);last=now;
+    if(!drag){baseY+=velY*dt/16.7;velY*=.94;baseY=Math.max(-1.05,Math.min(1.05,baseY));rotY=baseY+Math.sin(now/2400)*.34;rotX=.18+Math.sin(now/3100)*.05;}
+    tiltX+=(targetTiltX-tiltX)*.055;tiltY+=(targetTiltY-tiltY)*.055;
+    draw(now);
+    raf=requestAnimationFrame(loop);
+  }
+  function setRunning(on){
+    if(reduced){draw(performance.now());return}
+    if(on&&!running){running=true;last=performance.now();raf=requestAnimationFrame(loop)}
+    else if(!on&&running){running=false;cancelAnimationFrame(raf)}
+  }
+  /* mouse tilt follows the cursor across the hero, like a Spline scene */
+  hero.addEventListener("pointermove",e=>{
+    if(reduced||drag)return;
+    const r=hero.getBoundingClientRect();
+    targetTiltY=((e.clientX-r.left)/r.width-.5)*.5;
+    targetTiltX=((e.clientY-r.top)/r.height-.5)*-.34;
+  },{passive:true});
+  hero.addEventListener("pointerleave",()=>{targetTiltX=0;targetTiltY=0});
+  /* drag the object itself to rotate, with inertia */
+  stage.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  stage.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    drag.x=e.clientX;drag.y=e.clientY;
+    baseY=Math.max(-1.05,Math.min(1.05,baseY+dx*.008));rotY=baseY;
+    velY=dx*.0009;velX=dy*.0005;
+    if(reduced)draw(performance.now());
+  });
+  const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null};
+  stage.addEventListener("pointerup",endDrag);
+  stage.addEventListener("pointercancel",endDrag);
+  addEventListener("resize",resize,{passive:true});
+  document.addEventListener("visibilitychange",()=>setRunning(visible&&!document.hidden));
+  if("IntersectionObserver" in window)
+    new IntersectionObserver(es=>{visible=es[0].isIntersecting;setRunning(visible&&!document.hidden)},{threshold:.04}).observe(hero);
+  resize();setRunning(true);
 })();
 
 fetch("products.json").then(r=>r.json()).then(data=>{PRODUCTS=data;renderCats();render();renderCart();
