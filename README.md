@@ -143,3 +143,10 @@ a swinging SALE price tag. Slow oscillate, mouse tilt, drag to rotate
 interactions, Animate UI motion, spotlight border/buttons, Wishlist/Cart
 pages, v0 sidebar, 560 products retained; no image trail, no Vanta.
 QA screenshots laptop/phone visually checked before deploy.
+
+## Mobile 3-per-row product grid (2026-12-22, live)
+Saeed: mobile view mein products vertically ja rahe thay, 3-3 karke show karo.
+@media(max-width:640px): #grid/#wishGrid repeat(3,1fr), 8px gap, compact
+cards (96px photo, smaller type, strikethrough price hidden on mobile,
+Add to bag + wishlist visible, Quick view hidden on mobile). Desktop unchanged.
+QA phone 390x844: 3 cards/row (117px wide), 12 cards/page, 0px overflow.
