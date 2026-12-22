@@ -69,3 +69,32 @@ respected. QA: qa-animateui-results.json, screenshots/laptop-animateui-*.png.
   so dynamically rendered buttons work too.
 - Wishlist/Cart separate page views retained and re-verified.
 - QA: qa-spotlight-results.json (laptop 1440x900 + phone 390x844, 0 overflow, 0 errors).
+
+## Details.so-style micro-interactions (2026-12-22, local preview, not pushed)
+Original recreation in Details.so direction only (paid library, no code copied): curtain page transitions Home/Wishlist/Cart with label, subtle hero parallax layers + cursor glow + decorative ring (no image trail), scroll progress hairline, ticker strip, section reveal with eyebrow line, card image micro-parallax, rail card lift, badge pop, fly-to-cart dot, header shadow on scroll. Reduced-motion respected. QA: qa-details-results.json, preview virtual_shopping_details_preview.mp4.
+
+## Sage colour contrast (2026-12-22, local preview, not pushed)
+Pale Sage Ivory #E5E8CE background + Muted Forest Sage #789575 accents (Saeed's
+saved scheme): sage sidebar/header/hero/ticker, deep-forest buttons/footer with
+sage spotlight glow/borders, darker derived sage #4f6b4d for small eyebrow text
+readability. Details.so-style interactions, Animate UI motion, Wishlist/Cart
+pages, 560 products retained. QA screenshots laptop-sage.png / phone-sage.png.
+
+## Grayish Soft Silver revert (2026-12-22, local preview, not pushed)
+Sage contrast rejected by Saeed ("color contrast theek nahi hai") — reverted to
+grayish Soft Silver (#f4f4f2 -> #e9eaeb -> #dde0e2) with charcoal buttons/footer
+and gold spotlight accents. Details.so-style interactions, Animate UI motion,
+Wishlist/Cart pages, v0 sidebar, 560 products retained. QA screenshots
+laptop-grayish-revert.png / phone-grayish-revert.png.
+
+## Blackish dark-gray theme (2026-12-22, local preview, not pushed)
+Saeed: "Thora blackish ki taraf jao" — subtle dark shade, heavy gradient nahi.
+Body #1d1e21 -> #161719 -> #101113, cards/paper #222429, ink #f2f3f4,
+muted #a8adb5, lines #363a40, gold accent #d9b45b (spotlight borders/buttons
+retained), light primary buttons for contrast, product photo wells stay
+off-white #f7f7f5. Sidebar/header/ticker/drawer/modal/OTP all dark; phone
+header tightened so menu+icons fit. Details.so-style interactions, Animate
+UI product motion, Wishlist/Cart pages, v0 sidebar, 560 products retained.
+QA (headless Chromium CDP): laptop 1440x900 + phone 390x844, 0px overflow,
+12 cards/page, 0 console/page errors. Screenshots blackish-laptop.png /
+blackish-shop.png / blackish-phone.png, qa-blackish-results.json.
